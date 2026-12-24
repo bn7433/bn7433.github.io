@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-title" content="Bonnie's stuff">
 <title>Bonnie's stuff</title>
+<link rel="apple-touch-icon" href="https://bn7433.github.io/stuff-icon.png"><link rel="icon" href="https://bn7433.github.io/stuff-icon.png">
 <style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;background:#f1f4fb;color:#1c3a8f;padding:40px 20px;font-size:18px}</style>
 </head><body>
 <div id="m">Loading...</div>
@@ -44,7 +45,7 @@ if (!K) {
 } else {
   call("getPage").then(function (html) {
     html = html.replace("<head>", "<head>" + POLYFILL +
-      '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Bonnie\'s stuff</title>');
+      '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="apple-mobile-web-app-title" content="Bonnie\'s stuff"><title>Bonnie\'s stuff</title><link rel="apple-touch-icon" href="https://bn7433.github.io/stuff-icon.png"><link rel="icon" href="https://bn7433.github.io/stuff-icon.png">');
     document.open(); document.write(html); document.close();
   }).catch(function (e) {
     document.getElementById("m").textContent = "Couldn't load: " + e.message + " Check the connection and reopen.";
