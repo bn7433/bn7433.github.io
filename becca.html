@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="Becca's stuff">
+<title>Becca's stuff</title>
+<link rel="apple-touch-icon" href="https://bn7433.github.io/becca-icon.png"><link rel="icon" href="https://bn7433.github.io/becca-icon.png">
+<style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;background:#f1f4fb;color:#1c3a8f;padding:40px 20px;font-size:18px}</style>
+</head><body>
+<div id="m">Loading...</div>
+<script>
+// Bonnie's Becca's stuff app. This page only loads the app; the app itself (and every update) comes from
+// Bonnie's Google Apps Script, so changes never need a new upload here. Without the private key in
+// the link (?k=...), it does nothing.
+var EXEC = "https://script.google.com/macros/s/AKfycbyHn365oritAoyKykLqS8KHqyiZmC2ffMeUcxZPn7m-V4qEWX7krPU8vSy2rYwKlQCujQ/exec";
+var K = new URLSearchParams(location.search).get("k") || "";
+function call(fn, args) {
+  return fetch(EXEC, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+                      body: JSON.stringify({k: K, fn: fn, args: args || []})})
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (!d.ok) throw new Error(d.error); return d.result; });
+}
+// Stand-in for google.script.run, so the app page works the same here as on Google's site.
+var POLYFILL = "<script>(" + function (EXEC) {
+  function runner() {
+    var ok = function () {}, fail = function () {};
+    return new Proxy({}, {get: function (_, name) {
+      if (name === "withSuccessHandler") return function (f) { ok = f; return this; };
+      if (name === "withFailureHandler") return function (f) { fail = f; return this; };
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        fetch(EXEC, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+                     body: JSON.stringify({k: args[0], fn: name, args: args.slice(1)})})
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d.ok) ok(d.result); else fail(new Error(d.error)); })
+          .catch(function () { fail(new Error("No connection.")); });
+      };
+    }});
+  }
+  window.google = {script: {}};
+  Object.defineProperty(window.google.script, "run", {get: runner});
+}.toString() + ")(" + JSON.stringify(EXEC) + ");<\/script>";
+if (!K) {
+  document.getElementById("m").textContent = "This link is missing its key.";
+} else {
+  call("bGetPage").then(function (html) {
+    html = html.replace("<head>", "<head>" + POLYFILL +
+      '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="apple-mobile-web-app-title" content="Becca's stuff"><title>Becca's stuff</title><link rel="apple-touch-icon" href="https://bn7433.github.io/becca-icon.png"><link rel="icon" href="https://bn7433.github.io/becca-icon.png">');
+    document.open(); document.write(html); document.close();
+  }).catch(function (e) {
+    document.getElementById("m").textContent = "Couldn't load: " + e.message + " Check the connection and reopen.";
+  });
+}
+</script>
+</body></html>
