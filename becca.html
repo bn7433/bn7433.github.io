@@ -45,7 +45,7 @@ if (!K) {
 } else {
   call("bGetPage").then(function (html) {
     html = html.replace("<head>", "<head>" + POLYFILL +
-      '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="apple-mobile-web-app-title" content="Becca's stuff"><title>Becca's stuff</title><link rel="apple-touch-icon" href="https://bn7433.github.io/becca-icon.png"><link rel="icon" href="https://bn7433.github.io/becca-icon.png">');
+      '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="apple-mobile-web-app-title" content="Becca\'s stuff"><title>Becca\'s stuff</title><link rel="apple-touch-icon" href="https://bn7433.github.io/becca-icon.png"><link rel="icon" href="https://bn7433.github.io/becca-icon.png">');
     document.open(); document.write(html); document.close();
   }).catch(function (e) {
     document.getElementById("m").textContent = "Couldn't load: " + e.message + " Check the connection and reopen.";
