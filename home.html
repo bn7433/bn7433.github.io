@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="My apps">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>My apps</title>
+<link rel="apple-touch-icon" href="https://bn7433.github.io/home-icon.png"><link rel="icon" href="https://bn7433.github.io/home-icon.png">
+<style>
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;background:#f1f4fb;color:#1c3a8f;margin:0;padding:46px 16px 40px;font-size:18px}
+h1{font-size:26px;margin:0 0 4px;text-align:center}
+.sub{text-align:center;color:#5c6fa8;margin-bottom:18px;font-size:15px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px;margin:0 auto}
+a.tile,button.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fff;border:2px solid #2a52be;border-radius:20px;padding:18px 8px;text-decoration:none;color:#1c3a8f;font-size:18px;font-weight:bold;font-family:inherit;min-height:120px}
+a.tile img,button.tile img{width:64px;height:64px;border-radius:14px}
+.small{display:block;text-align:center;margin-top:16px;color:#5c6fa8;font-size:14px}
+.small a{color:#5c6fa8}
+#msg{text-align:center;margin-top:20px;color:#a33}
+</style></head><body>
+<h1>My apps</h1>
+<div class="sub">Tap one to open it</div>
+<div id="grid"></div>
+<div id="msg"></div>
+<span class="small" id="reset" style="display:none"><a href="#" id="resetBecca">Change Becca's link</a></span>
+<script>
+// This page only holds the buttons. Your private key comes from the link you open it with (home.html?k=...),
+// is remembered on this phone, and is never stored in this file.
+var BASE = "https://bn7433.github.io/";
+function getKey() {
+  var k = new URLSearchParams(location.search).get("k");
+  try { if (k) localStorage.setItem("homeKey", k); else k = localStorage.getItem("homeKey") || ""; } catch (e) {}
+  return k || "";
+}
+var K = getKey();
+var APPS = [
+  ["stuff.html", "stuff-icon.png", "Bonnie's stuff"],
+  ["trip.html", "trip-icon.png", "Trips"],
+  ["park.html", "park-icon.png", "Park log"],
+  ["study.html", "study-icon.png", "Study"],
+  ["hoops.html", "hoops-icon.png", "BYU Hoops"]
+];
+var grid = document.getElementById("grid");
+if (!K) {
+  document.getElementById("msg").textContent = "Open this page with your private link once (the link ends in ?k=...). After that it remembers.";
+} else {
+  APPS.forEach(function (a) {
+    var t = document.createElement("a"); t.className = "tile"; t.href = BASE + a[0] + "?k=" + encodeURIComponent(K);
+    var i = document.createElement("img"); i.src = BASE + a[1]; i.alt = ""; t.appendChild(i);
+    t.appendChild(document.createTextNode(a[2])); grid.appendChild(t);
+  });
+}
+// Becca's app uses her own key, so paste her link once and this remembers it.
+var bt = document.createElement("button"); bt.className = "tile";
+var bi = document.createElement("img"); bi.src = BASE + "becca-icon.png"; bi.alt = ""; bt.appendChild(bi);
+bt.appendChild(document.createTextNode("Becca's stuff"));
+function beccaLink() { try { return localStorage.getItem("beccaLink") || ""; } catch (e) { return ""; } }
+function paintReset() { document.getElementById("reset").style.display = beccaLink() ? "block" : "none"; }
+bt.onclick = function () {
+  var l = beccaLink();
+  if (!l) {
+    l = (prompt("Paste Becca's app link (once). It starts with https://bn7433.github.io/becca.html") || "").trim();
+    if (l.indexOf(BASE + "becca.html") !== 0) { if (l) document.getElementById("msg").textContent = "That is not Becca's app link."; return; }
+    try { localStorage.setItem("beccaLink", l); } catch (e) {}
+    paintReset();
+  }
+  location.href = l;
+};
+grid.appendChild(bt);
+document.getElementById("resetBecca").onclick = function (e) {
+  e.preventDefault(); try { localStorage.removeItem("beccaLink"); } catch (x) {} paintReset();
+  document.getElementById("msg").textContent = "Cleared. Tap Becca's stuff to paste the link again.";
+};
+paintReset();
+</script>
+</body></html>
